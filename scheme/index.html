@@ -174,10 +174,23 @@
     .map-link:hover{background:var(--hover)}
     .side-top,.filters,.bus-groups,.selection-head{border-color:var(--rule)}
     .side-top{padding:14px 15px 12px}
+    .side-top{position:relative;z-index:2}
     .side-top h2{font-size:16px}
     .side-top p{color:var(--muted)}
     .side-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
     .search{height:38px;margin-top:10px;background:var(--field);border-color:var(--rule);color:var(--ink)}
+    .search-wrap{position:relative}
+    .search-results{position:absolute;z-index:4;top:calc(100% + 4px);left:0;right:0;max-height:min(42vh,360px);overflow:auto;padding:4px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);box-shadow:var(--shadow)}
+    .search-results[hidden]{display:none}
+    .search-option{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 8px;border:0;border-radius:5px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+    .search-option:hover,.search-option[aria-selected=true]{background:var(--hover)}
+    .search-option-copy{min-width:0}
+    .search-option-copy strong,.search-option-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .search-option-copy strong{font-size:12px;font-weight:650}
+    .search-option-copy small{margin-top:2px;color:var(--muted);font-size:11px}
+    .search-stop-mark{display:grid;place-items:center;width:34px;height:24px;color:var(--muted)}
+    .search-stop-mark::before{width:8px;height:8px;border:2px solid currentColor;border-radius:50%;content:""}
+    .search-empty{margin:0;padding:10px 8px;color:var(--muted);font-size:12px}
     .filters{padding:10px 9px}
     .filter{min-height:36px;gap:8px}
     .filter .filter-label{font-size:12px}
@@ -321,7 +334,7 @@
       </section>
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-tools"><a class="map-link" id="mapLink" href="../?lang=az" data-t="mapBack">Xəritə</a><div class="languages" role="group" aria-label="Language"><button data-lang="az" aria-pressed="true">AZ</button><button data-lang="ru" aria-pressed="false">RU</button><button data-lang="en" aria-pressed="false">EN</button></div><button class="top-control" id="themeToggle" type="button" aria-label="Mövzunu dəyiş" title="Mövzunu dəyiş"><svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
-        <div class="side-top"><div class="side-heading"><h2 data-t="sideTitle">Marşrutlar</h2><button class="close-mobile" id="closeMobile" type="button" aria-label="Bağla">×</button></div><p data-t="sideIntro">Nəqliyyat növünü seçin və ya marşrut axtarın.</p><input class="search" id="search" type="search" autocomplete="off" data-placeholder="search" placeholder="Nömrə, marşrut və ya dayanacaq"></div>
+        <div class="side-top"><div class="side-heading"><h2 data-t="sideTitle">Marşrutlar</h2><button class="close-mobile" id="closeMobile" type="button" aria-label="Bağla">×</button></div><p data-t="sideIntro">Nəqliyyat növünü seçin və ya marşrut axtarın.</p><div class="search-wrap" id="searchWrap"><input class="search" id="search" type="search" autocomplete="off" data-placeholder="search" placeholder="Nömrə, marşrut və ya dayanacaq" aria-label="Nömrə, marşrut və ya dayanacaq" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchResults"><div class="search-results" id="searchResults" role="listbox" hidden></div></div></div>
         <div class="filters" id="filters" aria-label="Transport modes"></div>
         <div class="bus-groups" id="busGroups"><p class="bus-groups-title" data-t="operators">Avtobus daşıyıcıları</p><div class="bus-group-list" id="busGroupList"></div></div>
         <div class="side-content" id="allRoutes"><div class="list-head"><span data-t="listTitle">Marşrut siyahısı</span><span id="listCount"></span></div><div class="route-list" id="routeList"></div></div>
@@ -364,6 +377,7 @@
     Object.assign(TEXT.ru,{operators:"Перевозчики автобусов",otherOperators:"Другие перевозчики",pointTitle:"Остановка",routesAt:"Маршруты через остановку",pointMany:"В одной точке схемы показаны несколько остановок.",pointOne:"Нажмите на маршрут, чтобы открыть его.",pointMore:"ещё",tipMore:"Нажмите, чтобы увидеть подробнее",routeLabel:"Маршрут",theme:"Сменить тему",filters:"Фильтры",closePanel:"Закрыть панель",layouts:"Экспериментальные схемы",layoutBase:"Обычная",layoutCenter:"Центр",layoutWide:"Широкая",layoutDiagonal:"Диагональная",layoutRound:"Округлая",bakuOnly:"Только Баку",boundarySource:"Граница города · OpenStreetMap",boundaryHint:"Автовокзал за пределами этого контура."});
     Object.assign(TEXT.en,{operators:"Bus operators",otherOperators:"Other operators",pointTitle:"Stop",routesAt:"Routes at this stop",pointMany:"Several stops share this point on the diagram.",pointOne:"Choose a route to open it.",pointMore:"more",tipMore:"Click for details",routeLabel:"Route",theme:"Change theme",filters:"Filters",closePanel:"Close panel",layouts:"Experimental layouts",layoutBase:"Base",layoutCenter:"Center",layoutWide:"Wide",layoutDiagonal:"Diagonal",layoutRound:"Rounded",bakuOnly:"Baku only",boundarySource:"City boundary · OpenStreetMap",boundaryHint:"The bus terminal is outside this boundary."});
     TEXT.az.mapBack="Xəritə";TEXT.ru.mapBack="Карта";TEXT.en.mapBack="Map";
+    TEXT.az.noSearch="Nəticə tapılmadı";TEXT.ru.noSearch="Ничего не найдено";TEXT.en.noSearch="No results found";
     Object.assign(TEXT.az,{zoomIn:"Yaxınlaşdır",zoomOut:"Uzaqlaşdır",resetZoom:"İlkin görünüş",fullscreen:"Tam ekran",exitFullscreen:"Tam ekrandan çıx"});
     Object.assign(TEXT.ru,{zoomIn:"Приблизить",zoomOut:"Отдалить",resetZoom:"Начальный вид",fullscreen:"На весь экран",exitFullscreen:"Выйти из полноэкранного режима"});
     Object.assign(TEXT.en,{zoomIn:"Zoom in",zoomOut:"Zoom out",resetZoom:"Home view",fullscreen:"Full screen",exitFullscreen:"Exit full screen"});
@@ -704,12 +718,88 @@
       networkCanvas.classList.toggle("dim",state.route!==null||highlightedKey!=="");
       invalidateNetwork();
     }
+    const normalizeSearch=value=>String(value||"").normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase(language);
+    const isNumberSearch=query=>/^(?=.*\d)[\p{L}\p{N}/-]+$/u.test(query);
+    const routeSearchCache=new WeakMap(),stopSearchCache=new WeakMap();
+    function routeSearchFields(route){
+      let cache=routeSearchCache.get(route);if(!cache){cache={};routeSearchCache.set(route,cache)}
+      return cache[language]||={short:normalizeSearch(route.short),long:normalizeSearch(route.long),agency:normalizeSearch(route.agency),stops:normalizeSearch(route.searchStops)};
+    }
+    function stopSearchName(stop){
+      let cache=stopSearchCache.get(stop);if(!cache){cache={};stopSearchCache.set(stop,cache)}
+      return cache[language]||=normalizeSearch(stop.n);
+    }
+    function matchingRoutes(value){
+      const query=normalizeSearch(value),visible=D.routes.filter(route=>routeVisible(route));
+      if(!query)return visible;
+      if(isNumberSearch(query)){
+        const exact=visible.filter(route=>routeSearchFields(route).short===query);
+        const matches=exact.length?exact:visible.filter(route=>routeSearchFields(route).short.startsWith(query));
+        return matches.sort((a,b)=>(a.type===3?0:1)-(b.type===3?0:1)||a.short.localeCompare(b.short,language,{numeric:true}));
+      }
+      return visible.map(route=>{
+        const {short,long,agency,stops}=routeSearchFields(route);
+        const rank=short===query?0:short.startsWith(query)?1:long.startsWith(query)?2:long.includes(query)?3:agency.includes(query)?4:stops.includes(query)?5:Infinity;
+        return {route,rank};
+      }).filter(item=>Number.isFinite(item.rank)).sort((a,b)=>a.rank-b.rank||a.route.short.localeCompare(b.route.short,language,{numeric:true})).map(item=>item.route);
+    }
+    function matchingStops(query){
+      if(!query||isNumberSearch(query))return [];
+      const buckets=[[],[],[]],seen=new Set();
+      for(const stop of Object.values(D.stops)){
+        if(state.bakuOnly&&!stop.b)continue;
+        const name=stopSearchName(stop),rank=name===query?0:name.startsWith(query)?1:name.includes(query)?2:-1;
+        if(rank<0||buckets[rank].length>=8)continue;
+        if(!(stop.r||[]).some(id=>{const route=byId.get(id);return route&&routeVisible(route)}))continue;
+        const point=pointMap.get(stop.x+","+stop.y),key=name+"|"+point?.key;
+        if(!point||seen.has(key))continue;
+        seen.add(key);buckets[rank].push({kind:"stop",point,name:stop.n});
+      }
+      return buckets.flat().filter(item=>pointEntries(item.point).length).slice(0,4);
+    }
+    let searchOptions=[],activeSearch=-1;
+    function hideSearchResults(){
+      const results=$("#searchResults"),input=$("#search"),wasVisible=!results.hidden;
+      results.hidden=true;input.setAttribute("aria-expanded","false");input.removeAttribute("aria-activedescendant");searchOptions=[];activeSearch=-1;
+      if(wasVisible)highlightRoute(null);
+    }
+    function chooseSearchOption(option){
+      hideSearchResults();$("#search").blur();
+      if(option.kind==="route")selectRoute(option.route.id);
+      else{showStop(option.point.key);const [x,y]=layoutPoint(option.point.x,option.point.y);centerOn(x,y,1.8)}
+    }
+    function setActiveSearch(index){
+      if(!searchOptions.length)return;
+      activeSearch=(index+searchOptions.length)%searchOptions.length;
+      $("#searchResults").querySelectorAll('[role="option"]').forEach((node,i)=>node.setAttribute("aria-selected",String(i===activeSearch)));
+      const option=$("#search-option-"+activeSearch);$("#search").setAttribute("aria-activedescendant",option.id);option.scrollIntoView?.({block:"nearest"});
+      const item=searchOptions[activeSearch];if(item.kind==="route")highlightRoute(item.route.id);else highlightStop(item.point,null,pointEntries(item.point));
+    }
+    function showSearchResults(routes){
+      const input=$("#search"),results=$("#searchResults"),query=normalizeSearch(input.value);
+      if(!query){hideSearchResults();return}
+      const routeOptions=(routes||matchingRoutes(input.value)).slice(0,6).map(route=>({kind:"route",route})),stopOptions=matchingStops(query);
+      searchOptions=isNumberSearch(query)?routeOptions:[...stopOptions,...routeOptions];activeSearch=-1;results.replaceChildren();
+      for(const [index,option] of searchOptions.entries()){
+        const button=document.createElement("button");button.type="button";button.className="search-option";button.id="search-option-"+index;button.setAttribute("role","option");button.setAttribute("aria-selected","false");button.tabIndex=-1;
+        if(option.kind==="route"){
+          const route=option.route;setBadgeColor(button,routeColor(route));
+          button.innerHTML='<span class="badge">'+textEscape(route.short)+'</span><span class="search-option-copy"><strong>'+textEscape(route.long||modeName(route.type))+'</strong><small>'+textEscape(modeName(route.type))+'</small></span>';
+          button.addEventListener("mouseenter",()=>highlightRoute(route.id));
+        }else{
+          button.innerHTML='<span class="search-stop-mark" aria-hidden="true"></span><span class="search-option-copy"><strong>'+textEscape(option.name)+'</strong><small>'+textEscape(TEXT[language].pointTitle)+'</small></span>';
+          button.addEventListener("mouseenter",()=>highlightStop(option.point,null,pointEntries(option.point)));
+        }
+        button.addEventListener("mouseleave",()=>highlightRoute(null));button.addEventListener("click",()=>chooseSearchOption(option));results.appendChild(button);
+      }
+      if(!searchOptions.length){const empty=document.createElement("p");empty.className="search-empty";empty.setAttribute("role","status");empty.textContent=TEXT[language].noSearch;results.appendChild(empty)}
+      results.hidden=false;input.setAttribute("aria-expanded","true");input.removeAttribute("aria-activedescendant");
+    }
     function renderRoutes(){
-      const query=$("#search").value.trim().toLocaleLowerCase(language);
-      const filtered=D.routes.filter(route=>routeVisible(route)&&(!query||(route.short+" "+route.long+" "+route.agency+" "+route.searchStops).toLocaleLowerCase(language).includes(query)));
+      const filtered=matchingRoutes($("#search").value);
       $("#listCount").textContent=String(filtered.length);
       const list=$("#routeList");list.replaceChildren();
-      if(!filtered.length){const e=document.createElement("p");e.className="empty";e.textContent=TEXT[language].noRoutes;list.appendChild(e);return}
+      if(!filtered.length){const e=document.createElement("p");e.className="empty";e.textContent=TEXT[language].noRoutes;list.appendChild(e);return filtered}
       const fragment=document.createDocumentFragment();
       for(const route of filtered){
         const button=document.createElement("button");button.type="button";button.className="route-row";button.setAttribute("aria-current",String(state.route===route.id));setBadgeColor(button,routeColor(route));
@@ -719,6 +809,7 @@
         button.addEventListener("click",()=>selectRoute(route.id));fragment.appendChild(button);
       }
       list.appendChild(fragment);
+      return filtered;
     }
     function selectRoute(id){
       const route=byId.get(id);if(!route||!routeVisible(route))return;
@@ -907,12 +998,13 @@
       document.querySelectorAll("[data-t]").forEach(node=>{node.textContent=TEXT[value][node.dataset.t]});
       document.querySelectorAll("[data-placeholder]").forEach(node=>{node.placeholder=TEXT[value][node.dataset.placeholder]});
       document.querySelectorAll("[data-lang]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.lang===value)));
+      $("#search").setAttribute("aria-label",TEXT[value].search);
       $("#themeToggle").setAttribute("aria-label",TEXT[value].theme);$("#themeToggle").title=TEXT[value].theme;
       $("#mobileFilter").setAttribute("aria-label",TEXT[value].filters);$("#mobileFilter").title=TEXT[value].filters;
       $("#closeMobile").setAttribute("aria-label",TEXT[value].closePanel);
       for(const id of ["zoomIn","zoomOut","resetZoom"]){const button=$("#"+id);button.title=TEXT[value][id];button.setAttribute("aria-label",button.title)}
       updateFullscreenButton();alignLayoutPanel();
-      hideTooltip();highlightRoute(null);renderFilters();renderRoutes();if(state.route!==null)renderSelection();if(state.stop!==null)renderStopSelection();
+      hideTooltip();highlightRoute(null);renderFilters();const matches=renderRoutes();if(!$("#searchResults").hidden)showSearchResults(matches);if(state.route!==null)renderSelection();if(state.stop!==null)renderStopSelection();
     }
     function alignLayoutPanel(){
       const rect=$(".brand").getBoundingClientRect(),gap=(viewportRect?.width||window.innerWidth||0)>760?12:8;
@@ -1003,7 +1095,22 @@
       try{const operation=document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();operation?.catch?.(()=>{})}catch{}
     });
     document.addEventListener("fullscreenchange",updateFullscreenButton);
-    $("#search").addEventListener("input",()=>{if(state.route!==null||state.stop!==null)clearSelection();renderRoutes()});
+    $("#search").addEventListener("input",()=>{
+      let matches;if(state.route!==null||state.stop!==null){clearSelection();matches=matchingRoutes($("#search").value)}else matches=renderRoutes();
+      showSearchResults(matches);
+    });
+    $("#search").addEventListener("focus",()=>showSearchResults());
+    $("#search").addEventListener("keydown",event=>{
+      if(event.key==="Escape"){if(!$("#searchResults").hidden){event.preventDefault();hideSearchResults()}return}
+      if(event.key!=="ArrowDown"&&event.key!=="ArrowUp"&&event.key!=="Enter")return;
+      if($("#searchResults").hidden)showSearchResults();
+      if(!searchOptions.length)return;
+      event.preventDefault();
+      if(event.key==="Enter")chooseSearchOption(searchOptions[activeSearch<0?0:activeSearch]);
+      else setActiveSearch(activeSearch<0?(event.key==="ArrowDown"?0:searchOptions.length-1):activeSearch+(event.key==="ArrowDown"?1:-1));
+    });
+    $("#searchWrap").addEventListener("focusout",event=>{if(event.relatedTarget&&!$("#searchWrap").contains(event.relatedTarget))hideSearchResults()});
+    document.addEventListener("pointerdown",event=>{if(!$("#searchWrap").contains(event.target))hideSearchResults()});
     $("#closeSelection").addEventListener("click",clearSelection);
     $("#showRoutes").addEventListener("click",clearSelection);
     $("#closeStopSelection").addEventListener("click",clearSelection);
