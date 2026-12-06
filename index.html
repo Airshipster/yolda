@@ -18,7 +18,7 @@
   <main id="player" aria-label="Azərbaycanın ictimai nəqliyyat xəritəsi"></main>
   <noscript>Xəritədən istifadə üçün JavaScript-i aktiv edin.</noscript>
   <script type="module">
-    import {mount} from './player.js?v=20261206a';
+    import {mount} from './player.js?v=20261206b';
     const player = document.getElementById('player');
     const requested = new URLSearchParams(location.search).get('lang');
     const language = ['az','ru','en'].includes(requested) ? requested : 'az';
