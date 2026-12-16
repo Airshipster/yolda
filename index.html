@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <link rel="modulepreload" href="./player.js?v=20261216b">
+  <link rel="modulepreload" href="./player.js?v=20261216c">
   <link rel="modulepreload" href="./schedule.mjs?v=20261110q">
   <link rel="preload" as="fetch" href="./baku-day.json?v=20261110q" crossorigin>
   <link rel="preload" as="script" href="./vendor/maplibre-gl-5.24.0/maplibre-gl.js">
@@ -68,12 +68,12 @@
   <main id="player" aria-label="Azərbaycanın ictimai nəqliyyat xəritəsi"></main>
   <noscript>Xəritədən istifadə üçün JavaScript-i aktiv edin.</noscript>
   <script type="module">
-    import {mount} from './player.js?v=20261216b';
+    import {mount} from './player.js?v=20261216c';
     const player = document.getElementById('player');
     const requested = new URLSearchParams(location.search).get('lang');
     const language = ['az','ru','en'].includes(requested) ? requested : 'az';
     document.documentElement.lang = language;
-    mount(player, './baku-day.json?v=20261110q', {language,localeUrls:true}).catch(error => {
+    mount(player, './baku-day.json?v=20261110q', {language,localeUrls:true,cooperative:false}).catch(error => {
       console.error(error);
       const message = document.createElement('p');
       message.id = 'failure';
