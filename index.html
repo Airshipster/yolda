@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="modulepreload" href="./player.js?v=20261216b">
+  <link rel="modulepreload" href="./schedule.mjs?v=20261110q">
+  <link rel="preload" as="fetch" href="./baku-day.json?v=20261110q" crossorigin>
+  <link rel="preload" as="script" href="./vendor/maplibre-gl-5.24.0/maplibre-gl.js">
+  <link rel="stylesheet" href="./vendor/maplibre-gl-5.24.0/maplibre-gl.css" data-maplibre="true">
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261110q">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20261110q">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261110q">
-  <link rel="stylesheet" href="./compact-viewport.css?v=20261216a">
   <meta name="theme-color" content="#11151c">
   <meta name="description" content="Azərbaycanın ictimai nəqliyyatının modelləşdirilmiş hərəkət xəritəsi.">
   <title>Yolda — ictimai nəqliyyat xəritəsi</title>
@@ -14,12 +18,57 @@
     html,body{margin:0;width:100%;height:100%;background:#11151c;color:#edf2f5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
     #player{position:fixed;inset:0} #failure{position:fixed;inset:20px auto auto 20px;max-width:36rem;line-height:1.5}
   </style>
+  <style>
+@media (orientation:landscape) and (max-height:760px){
+  .tr:not(.tr-mobile) .tr-head{transform:scale(.88);transform-origin:top left}
+  .tr:not(.tr-mobile) .tr-legend{transform:scale(.88);transform-origin:top right}
+  .tr:not(.tr-mobile) .tr-topbar{transform:scale(.88);transform-origin:top right}
+  .tr:not(.tr-mobile) .tr-bar{gap:7px;padding:5px 10px 7px}
+  .tr:not(.tr-mobile) .tr-play{min-width:32px;padding:4px 7px}
+  .tr:not(.tr-mobile) .tr-spark{height:44px}
+  .tr:not(.tr-mobile) .tr-times{font-size:9px}
+  .tr:not(.tr-mobile) .tr-chart-legend{gap:2px 6px;font-size:9px}
+  .tr:not(.tr-mobile) .tr-zoom{right:8px;left:auto;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:scale(.88);transform-origin:bottom right}
+  .tr:not(.tr-mobile) .tr-panel.on ~ .tr-zoom{right:auto;left:8px;transform-origin:bottom left}
+  .tr:not(.tr-mobile) .tr-panel{bottom:80px}
+  .tr:not(.tr-mobile) .tr-credit{bottom:70px}
+  .tr:not(.tr-mobile) .tr-speed-popover{width:210px;max-width:calc(100vw - 32px);padding:10px 12px 8px}
+  .tr:not(.tr-mobile) .tr-speed-preview{margin-bottom:2px;font-size:12px}
+  .tr:not(.tr-mobile) .tr-speed-track{height:34px}
+  .tr:not(.tr-mobile) .tr-speed-marks button{font-size:9px}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .tr:not(.tr-mobile) .tr-head{transform:scale(.8)}
+  .tr:not(.tr-mobile) .tr-legend{max-height:calc(100vh - 16px);transform:scale(.8)}
+  .tr:not(.tr-mobile) .tr-topbar{transform:scale(.82)}
+  .tr:not(.tr-mobile) .tr-title b{font-size:19px}
+  .tr:not(.tr-mobile) .tr-title span,.tr:not(.tr-mobile) .tr-count{font-size:11px}
+  .tr:not(.tr-mobile) .tr-clock{font-size:25px}
+  .tr:not(.tr-mobile) .tr-search{margin-top:6px}
+  .tr:not(.tr-mobile) .tr-search input{padding:5px 8px}
+  .tr:not(.tr-mobile) .tr-bar{gap:6px;padding:4px 8px 6px}
+  .tr:not(.tr-mobile) .tr-spark{height:38px}
+  .tr:not(.tr-mobile) .tr-chart-legend{gap:2px 5px;font-size:8.5px}
+  .tr:not(.tr-mobile) .tr-zoom{bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:scale(.8)}
+  .tr:not(.tr-mobile) .tr-panel.on ~ .tr-zoom{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .tr:not(.tr-mobile) .tr-panel{bottom:70px}
+  .tr:not(.tr-mobile) .tr-credit{bottom:60px}
+  .tr:not(.tr-mobile) .tr-speed-popover{width:196px}
+}
+@media (orientation:landscape) and (max-height:760px) and (any-pointer:coarse){
+  .tr:not(.tr-mobile) .tr-zoom{bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:none}
+  .tr:not(.tr-mobile) .tr-panel.on ~ .tr-zoom{left:8px;right:auto}
+  .tr:not(.tr-mobile) .tr-zoom button{width:44px;height:44px}
+}
+.tr.tr-speed-open .tr-bar{z-index:7}
+.tr.tr-speed-open .tr-speed-popover{z-index:8;right:calc(100% + 44px);width:min(238px,calc(100vw - 128px));max-width:calc(100vw - 128px)}
+  </style>
 </head>
 <body>
   <main id="player" aria-label="Azərbaycanın ictimai nəqliyyat xəritəsi"></main>
   <noscript>Xəritədən istifadə üçün JavaScript-i aktiv edin.</noscript>
   <script type="module">
-    import {mount} from './player.js?v=20261216a';
+    import {mount} from './player.js?v=20261216b';
     const player = document.getElementById('player');
     const requested = new URLSearchParams(location.search).get('lang');
     const language = ['az','ru','en'].includes(requested) ? requested : 'az';
